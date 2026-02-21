@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="pageTitle">منصة شباب الجيزة</title>
+    <style>
+        :root {
+            --primary: #ef233c;
+            --secondary: #d90429;
+            --dark: #1a1a1a;
+            --card-bg: #ffffff;
+            --text-main: #2b2d42;
+        }
+
+        * { box-sizing: border-box; transition: all 0.3s ease; }
+        body { margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; color: var(--text-main); padding-bottom: 70px; }
+
+        .header { background: #fff; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .header img { height: 40px; width: 40px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary); }
+        .logo-text { font-weight: 900; color: var(--primary); font-size: 18px; }
+
+        .intro-screen { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; text-align: center; padding: 40px 20px; border-bottom-left-radius: 30px; border-bottom-right-radius: 30px; }
+        .points-pill { background: #ffb703; color: #000; padding: 5px 15px; border-radius: 50px; font-weight: bold; font-size: 14px; }
+
+        .screen { display: none; padding: 15px; animation: fadeIn 0.3s; max-width: 600px; margin: 0 auto; }
+        .active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .card { background: white; border-radius: 15px; padding: 15px; margin-bottom: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); position: relative;}
+        input, select, textarea { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ddd; border-radius: 10px; font-size: 14px; font-family: inherit; outline: none; }
+        label { font-size: 12px; color: #666; font-weight: bold; display: block; margin-top: 10px; }
+        
+        .btn { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; border: none; padding: 12px; border-radius: 10px; width: 100%; font-weight: bold; cursor: pointer; margin-top: 10px; text-align: center; text-decoration: none; }
+        .btn-sm { padding: 6px 12px; font-size: 12px; width: auto; display: inline-block; margin: 2px; border-radius: 8px; border:none; color:#fff; cursor: pointer;}
+        .btn-danger { background: #d90429; }
+        .btn-success { background: #2b9348; }
+
+        .news-img { width: 100%; max-height: 400px; object-fit: cover; border-radius: 12px; border: 4px solid #fff; box-shadow: 0 5px 15px rgba(0,0,0,0.1); margin: 10px 0; }
+
+        .navbar { position: fixed; bottom: 0; width: 100%; background: #fff; display: flex; padding: 10px 0; border-top: 1px solid #eee; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); z-index: 999; }
+        .nav-item { flex: 1; text-align: center; font-size: 22px; color: #aaa; cursor: pointer; }
+        .nav-item.active { color: var(--primary); }
+
+        .profile-header { position: relative; height: 120px; background: #ddd; border-radius: 15px; margin-bottom: 50px; }
+        .user-img { width: 90px; height: 90px; border-radius: 50%; border: 4px solid #fff; position: absolute; bottom: -45px; left: 50%; transform: translateX(-50%); object-fit: cover; background: #eee; }
+
+        .hidden { display: none !important; }
+        .task-card { border-right: 5px solid #ffb703; background: #fffbe6; padding: 15px; border-radius: 12px; margin-bottom: 10px; }
+        .delete-icon { position: absolute; top: 10px; left: 10px; color: #ff2d55; cursor: pointer; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div id="appHeader" class="header hidden">
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <img id="mainLogo" src="" alt="L">
+            <span id="appMainName" class="logo-text"></span>
+        </div>
+        <div class="points-pill">🌟 <span id="topBonus">0</span></div>
+    </div>
+
+    <div id="auth" class="screen active">
+        <div class="intro-screen">
+            <h1 id="welcomeTitle">شباب قادرون</h1>
+            <p>مجتمع شباب الجيزة المبدع</p>
+        </div>
+        <div class="card">
+            <input id="loginPhone" type="tel" placeholder="رقم الهاتف">
+            <input id="loginPass" type="password" placeholder="كلمة المرور">
+            <button class="btn" onclick="login()">دخول</button>
+            <p style="text-align:center" onclick="tab('registerScreen')">ليس لديك حساب؟ <b style="color:var(--primary); cursor:pointer">سجل هنا</b></p>
+        </div>
+    </div>
+
+    <div id="registerScreen" class="screen">
+        <div class="card">
+            <h3>إنشاء حساب جديد</h3>
+            <input id="regName" placeholder="الاسم الكامل">
+            <input id="regPhone" type="tel" placeholder="رقم الهاتف">
+            <input id="regNationalId" type="number" placeholder="الرقم القومي">
+            <input id="regPass" type="password" placeholder="كلمة المرور">
+            <label>الصورة الشخصية:</label>
+            <input type="file" id="regUserImg" accept="image/*">
+            <button class="btn" onclick="register()">تأكيد التسجيل</button>
+            <button class="btn" style="background:gray;" onclick="tab('auth')">العودة</button>
+        </div>
+    </div>
+
+    <div id="home" class="screen">
+        <div id="adminPostBox" class="card hidden">
+            <textarea id="newsText" placeholder="اكتب خبراً جديداً..."></textarea>
+            <label>إرفاق صورة (اختياري):</label>
+            <input type="file" id="newsFile" accept="image/*">
+            <button class="btn" onclick="addNews()">نشر الخبر</button>
+        </div>
+        <div id="newsFeed"></div>
+    </div>
+
+    <div id="tasks" class="screen">
+        <div id="adminTaskBox" class="card hidden">
+            <h3>إضافة مهمة جديدة</h3>
+            <input id="tTitle" placeholder="عنوان المهمة">
+            <textarea id="tDesc" placeholder="التفاصيل..."></textarea>
+            <label>إلى:</label>
+            <select id="taskUserSelect"></select>
+            <label>التاريخ:</label>
+            <input type="datetime-local" id="tDeadline">
+            <button class="btn" onclick="addTask()">إرسال المهمة</button>
+        </div>
+        <div id="tasksList"></div>
+    </div>
+
+    <div id="userMgmt" class="screen">
+        <h3>👥 إدارة الأعضاء</h3>
+        <div id="usersList"></div>
+    </div>
+
+    <div id="superAdmin" class="screen">
+        <div class="card">
+            <h3>⚙️ الإعدادات</h3>
+            <label>اسم المنصة:</label>
+            <input id="setAppName">
+            <label>اللوجو:</label>
+            <input type="file" id="setLogoFile" accept="image/*">
+            <label>اللون الرئيسي:</label>
+            <input type="color" id="setPrimaryColor">
+            <button class="btn" onclick="saveSettings()">حفظ</button>
+        </div>
+        <div class="card">
+            <h3>🎁 منح بونص</h3>
+            <select id="bonusUserSelect"></select>
+            <input id="bonusAmount" type="number" placeholder="النقاط">
+            <button class="btn" style="background:#ffb703; color:#000" onclick="giveBonus()">إضافة</button>
+        </div>
+    </div>
+
+    <div id="profile" class="screen">
+        <div class="profile-header">
+            <img class="user-img" id="pImg" src="">
+        </div>
+        <div class="card" style="text-align:center; margin-top:20px">
+            <h2 id="pName"></h2>
+            <p id="pRole"></p>
+            <p id="pID" style="font-size:12px; color:#777"></p>
+            <button class="btn btn-danger" onclick="logout()">خروج</button>
+        </div>
+    </div>
+
+    <div id="nav" class="navbar hidden">
+        <div class="nav-item active" onclick="tab('home',this)">🏠</div>
+        <div class="nav-item" onclick="tab('tasks',this)">📋</div>
+        <div id="userMgmtBtn" class="nav-item hidden" onclick="tab('userMgmt',this)">👥</div>
+        <div id="superBtn" class="nav-item hidden" onclick="tab('superAdmin',this)">⚙️</div>
+        <div class="nav-item" onclick="tab('profile',this)">👤</div>
+    </div>
+
+    <script>
+        const SUPER_PHONE = "01029887121";
+
+        // التحقق من وجود البيانات أو إنشاء قاعدة بيانات نظيفة
+        let db = JSON.parse(localStorage.getItem('qaderoon_db_v3'));
+        if (!db) {
+            db = {
+                users: [],
+                news: [],
+                tasks: [],
+                settings: {
+                    name: "شباب قادرون الجيزة",
+                    primary: "#ef233c",
+                    logo: "https://cdn-icons-png.flaticon.com/512/3135/3135715.png"
+                }
+            };
+            localStorage.setItem('qaderoon_db_v3', JSON.stringify(db));
+        }
+
+        let currentUser = null;
+
+        function saveDB() {
+            localStorage.setItem('qaderoon_db_v3', JSON.stringify(db));
+            applySettings();
+        }
+
+        function applySettings() {
+            const s = db.settings;
+            document.documentElement.style.setProperty('--primary', s.primary);
+            document.getElementById('appMainName').innerText = s.name;
+            document.getElementById('welcomeTitle').innerText = s.name;
+            document.getElementById('mainLogo').src = s.logo;
+            document.title = s.name;
+        }
+
+        async function toBase64(file) {
+            return new Promise((r, j) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => r(reader.result);
+                reader.onerror = e => j(e);
+            });
+        }
+
+        function tab(id, el) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            if(el) {
+                document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+                el.classList.add('active');
+            }
+            if(id === 'home') renderNews();
+            if(id === 'tasks') { renderTasks(); populateTaskUsers(); }
+            if(id === 'userMgmt') renderUsers();
+            if(id === 'superAdmin') populateBonusUsers();
+        }
+
+        // --- وظائف المستخدم ---
+
+        async function register() {
+            const name = document.getElementById('regName').value;
+            const phone = document.getElementById('regPhone').value;
+            const nid = document.getElementById('regNationalId').value;
+            const pass = document.getElementById('regPass').value;
+            const imgFile = document.getElementById('regUserImg').files[0];
+
+            if(!name || !phone || !pass) { alert("أكمل البيانات المطلوبة"); return; }
+            
+            // التأكد من أن المصفوفة موجودة
+            if(!db.users) db.users = [];
+
+            if(db.users.find(u => u.phone === phone)) { alert("هذا الرقم مسجل بالفعل"); return; }
+
+            let userImg = "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+            if(imgFile) userImg = await toBase64(imgFile);
+
+            const newUser = {
+                name, phone, nid, pass, userImg,
+                bonus: 0,
+                status: 'active',
+                role: phone === SUPER_PHONE ? 'super' : 'member'
+            };
+
+            db.users.push(newUser);
+            saveDB();
+            alert("تم التسجيل بنجاح!");
+            tab('auth');
+        }
+
+        function login() {
+            const phone = document.getElementById('loginPhone').value;
+            const pass = document.getElementById('loginPass').value;
+            
+            const user = db.users.find(u => u.phone === phone && u.pass === pass);
+
+            if(!user) { alert("خطأ في الرقم أو كلمة المرور"); return; }
+            if(user.status === 'blocked') { alert("حسابك محظور"); return; }
+
+            currentUser = user;
+            document.getElementById('auth').classList.remove('active');
+            document.getElementById('nav').classList.remove('hidden');
+            document.getElementById('appHeader').classList.remove('hidden');
+
+            if(user.role === 'super') {
+                document.getElementById('superBtn').classList.remove('hidden');
+                document.getElementById('userMgmtBtn').classList.remove('hidden');
+                document.getElementById('adminPostBox').classList.remove('hidden');
+                document.getElementById('adminTaskBox').classList.remove('hidden');
+            }
+
+            updateProfileUI();
+            tab('home');
+        }
+
+        function updateProfileUI() {
+            document.getElementById('pName').innerText = currentUser.name;
+            document.getElementById('pID').innerText = "ID: " + currentUser.nid;
+            document.getElementById('pImg').src = currentUser.userImg;
+            document.getElementById('topBonus').innerText = currentUser.bonus;
+            document.getElementById('pRole').innerText = currentUser.role === 'super' ? 'المدير العام' : 'عضو متطوع';
+        }
+
+        // --- وظائف المحتوى ---
+
+        async function addNews() {
+            const txt = document.getElementById('newsText').value;
+            const file = document.getElementById('newsFile').files[0];
+            if(!txt) return;
+
+            const img = file ? await toBase64(file) : null;
+            db.news.unshift({
+                id: Date.now(),
+                text: txt,
+                img,
+                author: currentUser.name,
+                date: new Date().toLocaleString('ar-EG')
+            });
+            saveDB();
+            renderNews();
+            document.getElementById('newsText').value = "";
+        }
+
+        function renderNews() {
+            document.getElementById('newsFeed').innerHTML = db.news.map(n => `
+                <div class="card">
+                    ${currentUser.role === 'super' ? `<span class="delete-icon" onclick="deleteNews(${n.id})">🗑️</span>` : ''}
+                    <small>👤 ${n.author} | ${n.date}</small>
+                    <p>${n.text}</p>
+                    ${n.img ? `<img src="${n.img}" class="news-img">` : ''}
+                </div>
+            `).join('');
+        }
+
+        function deleteNews(id) {
+            db.news = db.news.filter(n => n.id !== id);
+            saveDB();
+            renderNews();
+        }
+
+        // --- وظائف الإدارة ---
+
+        function renderUsers() {
+            document.getElementById('usersList').innerHTML = db.users.map(u => `
+                <div class="card" style="display:flex; justify-content:space-between; align-items:center">
+                    <div><b>${u.name}</b><br><small>${u.phone}</small></div>
+                    <div>
+                        <button class="btn-sm btn-danger" onclick="deleteUser('${u.phone}')">حذف</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function deleteUser(phone) {
+            if(phone === SUPER_PHONE) return;
+            if(confirm("هل تريد حذف العضو؟")) {
+                db.users = db.users.filter(u => u.phone !== phone);
+                saveDB();
+                renderUsers();
+            }
+        }
+
+        async function saveSettings() {
+            const name = document.getElementById('setAppName').value;
+            const color = document.getElementById('setPrimaryColor').value;
+            const file = document.getElementById('setLogoFile').files[0];
+
+            if(name) db.settings.name = name;
+            db.settings.primary = color;
+            if(file) db.settings.logo = await toBase64(file);
+
+            saveDB();
+            alert("تم الحفظ");
+            location.reload();
+        }
+
+        // --- وظائف المهام ---
+
+        function populateTaskUsers() {
+            const sel = document.getElementById('taskUserSelect');
+            sel.innerHTML = '<option value="all">الكل</option>' + 
+                db.users.map(u => `<option value="${u.phone}">${u.name}</option>`).join('');
+        }
+
+        function addTask() {
+            const title = document.getElementById('tTitle').value;
+            const target = document.getElementById('taskUserSelect').value;
+            const deadline = document.getElementById('tDeadline').value;
+            if(!title || !deadline) return;
+
+            db.tasks.unshift({ id: Date.now(), title, target, deadline, status:'pending' });
+            saveDB();
+            renderTasks();
+            alert("تمت الإضافة");
+        }
+
+        function renderTasks() {
+            const filtered = db.tasks.filter(t => t.target === 'all' || t.target === currentUser.phone);
+            document.getElementById('tasksList').innerHTML = filtered.map(t => `
+                <div class="task-card">
+                    <h4>${t.title}</h4>
+                    <small>الموعد: ${t.deadline}</small>
+                    ${t.status === 'pending' ? 
+                        `<button class="btn-sm btn-success" onclick="completeTask(${t.id})">تم</button>` : 
+                        '<span style="color:green"> (مكتمل)</span>'}
+                </div>
+            `).join('');
+        }
+
+        function completeTask(id) {
+            const task = db.tasks.find(t => t.id === id);
+            if(task) task.status = 'done';
+            saveDB();
+            renderTasks();
+        }
+
+        function populateBonusUsers() {
+            const sel = document.getElementById('bonusUserSelect');
+            sel.innerHTML = db.users.map(u => `<option value="${u.phone}">${u.name}</option>`).join('');
+        }
+
+        function giveBonus() {
+            const phone = document.getElementById('bonusUserSelect').value;
+            const amt = parseInt(document.getElementById('bonusAmount').value);
+            const user = db.users.find(u => u.phone === phone);
+            if(user && amt) {
+                user.bonus += amt;
+                saveDB();
+                alert("تم إضافة النقاط");
+            }
+        }
+
+        function logout() { location.reload(); }
+
+        // تشغيل أولي
+        applySettings();
+
+    </script>
+</body>
+</html>
